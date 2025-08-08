@@ -1,0 +1,37 @@
+<h2>Chat with AI</h2>
+<form id="chat-form">
+    {% csrf_token %}
+    <textarea name="user_input" id="user_input" rows="3" cols="50"></textarea><br>
+    <button type="submit">Send</button>
+</form>
+<h3>Response:</h3>
+<pre id="response-box"></pre>
+
+<h3>Previous Messages:</h3>
+<ul>
+    {% for msg in messages %}
+    <li><b>You:</b> {{ msg.user_input }}<br><b>AI:</b> {{ msg.ai_response }}</li>
+    {% endfor %}
+</ul>
+
+<script>
+document.getElementById("chat-form").onsubmit = async function(e) {
+    e.preventDefault();
+    const input = document.getElementById("user_input").value;
+    const csrfToken = document.querySelector('[name=csrfmiddlewaretoken]').value;
+
+    document.getElementById("response-box").textContent = "Thinking...";
+
+    const response = await fetch("/chat-api/", {
+        method: "POST",
+        headers: {
+            "X-CSRFToken": csrfToken,
+            "Content-Type": "application/x-www-form-urlencoded",
+        },
+        body: new URLSearchParams({user_input: input})
+    });
+
+    const data = await response.json();
+    document.getElementById("response-box").textContent = data.response;
+};
+</script>
